@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+ <title>Cx Issue Log | Commissioning prototype</title>
+ <link rel="stylesheet" href="styles.css">
+ <script src="model.js" defer></script>
+ <script src="app.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+ <div class="header-content">
+  <div class="brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><rect x="4" y="4" width="24" height="24" rx="7" stroke="currentColor" stroke-width="2"/><path d="M10 17l4 4 8-10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><strong>Cx Issue Log</strong><span>Commissioning records</span></div></div>
+  <div class="header-right"><span class="offline-badge" id="modeBadge"><span class="status-dot"></span> Offline prototype</span><span class="header-divider"></span><span class="project-tag">DEMO / 001</span></div>
+ </div>
+</header>
+<main class="workspace">
+ <section class="hero">
+  <div><span class="eyebrow">Fictional training project</span><h1>Commissioning issue register</h1><p>Track deficiencies, resolution evidence and closeout readiness in one place.</p></div>
+  <div class="hero-actions"><button id="exportBtn" class="btn secondary">↓ Export CSV</button><button id="newIssue" class="btn primary">＋ New issue</button></div>
+ </section>
+ <div class="storage-strip" id="storageStrip" aria-live="polite"><span class="storage-icon" aria-hidden="true">◉</span><span id="storageText">Loading local demo…</span><span class="storage-end">No cloud connection</span></div>
+ <section class="metrics" aria-label="Issue metrics">
+  <article class="metric"><div><span class="metric-label">Active issues</span><strong id="mActive">—</strong><span class="metric-detail">Not yet closed</span></div><div class="metric-symbol neutral" aria-hidden="true">◎</div></article>
+  <article class="metric"><div><span class="metric-label">High priority</span><strong id="mPriority">—</strong><span class="metric-detail">Critical + high, active</span></div><div class="metric-symbol critical" aria-hidden="true">!</div></article>
+  <article class="metric"><div><span class="metric-label">Ready for retest</span><strong id="mReady">—</strong><span class="metric-detail">Resolution recorded</span></div><div class="metric-symbol ready" aria-hidden="true">↺</div></article>
+  <article class="metric"><div><span class="metric-label">Overdue</span><strong id="mOverdue">—</strong><span class="metric-detail">Past target date</span></div><div class="metric-symbol caution" aria-hidden="true">◷</div></article>
+  <article class="metric closeout"><div><span class="metric-label">Closeout progress</span><strong id="mPercent">—</strong><span class="metric-detail" id="mClosed">—</span></div><progress id="progress" max="100" value="0" aria-label="Closed issue percentage"></progress></article>
+ </section>
+ <section class="register">
+  <div class="register-header"><div><h2 class="section-title">Issues &amp; observations</h2><p id="recordCount">Loading records…</p></div><span class="pill sample">Fictional sample</span></div>
+  <div class="filters">
+   <label class="search-field"><span class="visually-hidden">Search issues</span><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search title, ID, owner, reference"></label>
+   <label><span>Status</span><select id="fStatus"><option value="">All statuses</option></select></label>
+   <label><span>Severity</span><select id="fSeverity"><option value="">All severities</option></select></label>
+   <label><span>Category</span><select id="fSystem"><option value="">All categories</option></select></label>
+   <label><span>Responsible party</span><select id="fOwner"><option value="">All parties</option></select></label>
+   <label><span>Sort</span><select id="fSort"><option value="priority">Priority first</option><option value="due">Target date</option><option value="newest">Newest</option></select></label>
+  </div>
+  <div class="filter-actions"><label class="check-filter"><input type="checkbox" id="fOverdue"> Overdue only</label><button type="button" class="link-button" id="clearFilters">Clear filters</button><span class="spacer"></span><span id="exportScope">CSV exports filtered results.</span></div>
+  <div class="table-wrap">
+   <table aria-label="Commissioning issues">
+    <thead><tr><th scope="col">Issue</th><th scope="col">Severity</th><th scope="col">Status</th><th scope="col">Responsible party</th><th scope="col">Target date</th><th scope="col">Test reference</th><th scope="col">Retest</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+    <tbody id="issueRows"></tbody>
+   </table>
+   <div id="emptyState" class="empty" hidden><strong>No issues match these filters.</strong><p>Adjust the filters to see more records.</p><button id="emptyClear" class="btn secondary compact">Clear filters</button></div>
+  </div>
+  <div class="register-footer"><span id="tableCount">—</span><span>Click an issue to review, resolve or record retest evidence.</span></div>
+ </section>
+ <aside class="guidance"><div><span class="eyebrow">Administrative closeout gate</span><h3>Resolution is not the same as verification.</h3><p>Before closing an issue, record its resolution and a passing retest with an evidence reference, or document why retest is not required.</p></div><div class="workflow" aria-label="Issue workflow"><span>Open</span><b>→</b><span>In progress</span><b>→</b><span>Retest</span><b>→</b><span>Closed</span></div></aside>
+ <footer>Prototype only · Fictional records · No equipment control, operational approval, compliance certification or production-system connection.</footer>
+</main>
+<dialog id="issueDialog" aria-labelledby="dialogTitle">
+ <form id="issueForm" novalidate>
+  <div class="dialog-header"><div><span class="eyebrow" id="dialogId">New record</span><h2 id="dialogTitle">New issue</h2><p>Fictional demonstration record only.</p></div><button id="closeDialog" type="button" class="icon-button" aria-label="Close issue editor">×</button></div>
+  <div class="dialog-body">
+   <div id="formSummary" class="form-summary" role="alert" hidden></div>
+   <div class="form-section"><h3>Issue identification</h3><div class="form-grid">
+    <label class="wide"><span>Issue title <b>*</b></span><input id="title" name="title" maxlength="110" placeholder="Brief, specific title"><small data-error-for="title"></small></label>
+    <label><span>Category <b>*</b></span><select id="system" name="system"></select><small data-error-for="system"></small></label>
+    <label><span>Severity <b>*</b></span><select id="severity" name="severity"></select><small data-error-for="severity"></small></label>
+    <label><span>Status <b>*</b></span><select id="status" name="status"></select><small data-error-for="status"></small></label>
+    <label><span>Responsible party <b>*</b></span><input id="owner" name="owner" maxlength="90" placeholder="Fictional role or party"><small data-error-for="owner"></small></label>
+    <label><span>Identified date <b>*</b></span><input type="date" id="identifiedDate" name="identifiedDate"><small data-error-for="identifiedDate"></small></label>
+    <label><span>Target date</span><input type="date" id="dueDate" name="dueDate"><small data-error-for="dueDate"></small></label>
+    <label class="wide"><span>Test / document reference <b>*</b></span><input id="testRef" name="testRef" maxlength="100" placeholder="e.g. DEMO-FPT-001"><small data-error-for="testRef"></small></label>
+    <label class="wide"><span>Issue description <b>*</b></span><textarea id="description" name="description" maxlength="1600" rows="3" placeholder="Describe the evidence gap or administrative observation."></textarea><small data-error-for="description"></small></label>
+   </div></div>
+   <div class="form-section" id="historySection" hidden><h3>Saved revision history</h3><div id="historyList" class="history-list"></div></div>
+   <div class="form-section"><h3>Resolution &amp; verification</h3><div class="form-grid">
+    <label class="wide"><span>Resolution summary</span><textarea id="resolution" name="resolution" maxlength="1600" rows="3" placeholder="Record the documented resolution."></textarea><small data-error-for="resolution"></small></label>
+    <label><span>Retest required?</span><select id="retestRequired" name="retestRequired"><option value="yes">Yes — require evidence</option><option value="no">No — document rationale</option></select><small data-error-for="retestRequired"></small></label>
+    <label id="retestResultLabel"><span>Retest result</span><select id="retestResult" name="retestResult"><option>Pending</option><option>Passed</option><option>Failed</option></select><small data-error-for="retestResult"></small></label>
+    <label id="retestDateLabel"><span>Observed retest date</span><input type="date" id="retestDate" name="retestDate"><small data-error-for="retestDate"></small></label>
+    <label id="retestRefLabel"><span>Retest evidence reference</span><input id="retestRef" name="retestRef" maxlength="140" placeholder="Fictional evidence ID"><small data-error-for="retestRef"></small></label>
+    <label id="retestReasonLabel" class="wide" hidden><span>No-retest rationale</span><textarea id="retestReason" name="retestReason" maxlength="500" rows="2" placeholder="Explain why retest is not required."></textarea><small data-error-for="retestReason"></small></label>
+   </div><div id="gateHint" class="gate-hint">Closeout requires a documented resolution and retest evidence or a documented no-retest rationale.</div></div>
+  </div>
+  <div class="dialog-footer"><span id="storageFooter">Records are local to this browser.</span><div><button id="cancelDialog" type="button" class="btn secondary">Cancel</button><button type="submit" id="saveIssue" class="btn primary">Save issue</button></div></div>
+ </form>
+</dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>

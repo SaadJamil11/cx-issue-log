@@ -1,0 +1,1 @@
+{"name":"cx-issue-log","version":"0.2.0","private":true,"description":"Local-only fictional commissioning issue register","scripts":{"start":"node server.mjs","test":"node --test model.test.cjs server.test.mjs"},"engines":{"node":">=24"}}
